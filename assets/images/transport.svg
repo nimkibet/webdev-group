@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Transport illustration for KutusConnect. -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 200 200">
+
+    <!-- Main background circle. -->
+    <circle cx="100" cy="100" r="90" fill="#e8f5e9"/>
+
+    <!-- Main vehicle body. -->
+    <rect x="35" y="75" width="130" height="55"
+          rx="12" fill="#14532d"/>
+
+    <!-- Vehicle roof. -->
+    <path d="M55 75 L75 45 H125 L145 75 Z"
+          fill="#d4a017"/>
+
+    <!-- Vehicle windows. -->
+    <rect x="78" y="53" width="20" height="18"
+          rx="3" fill="#ffffff"/>
+
+    <rect x="103" y="53" width="20" height="18"
+          rx="3" fill="#ffffff"/>
+
+    <!-- Headlights. -->
+    <rect x="35" y="90" width="10" height="15"
+          rx="3" fill="#ffffff"/>
+
+    <rect x="155" y="90" width="10" height="15"
+          rx="3" fill="#ffffff"/>
+
+    <!-- Wheels. -->
+    <circle cx="65" cy="135" r="15" fill="#263238"/>
+    <circle cx="135" cy="135" r="15" fill="#263238"/>
+
+    <!-- Wheel centres. -->
+    <circle cx="65" cy="135" r="6" fill="#ffffff"/>
+    <circle cx="135" cy="135" r="6" fill="#ffffff"/>
+
+</svg>

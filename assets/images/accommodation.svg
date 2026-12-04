@@ -1,0 +1,33 @@
+
+
+
+<!-- Accommodation illustration for KutusConnect. -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 200 200">
+
+    <!-- Main background circle. -->
+    <circle cx="100" cy="100" r="90" fill="#e8f5e9"/>
+
+    <!-- Hotel building. -->
+    <rect x="45" y="55" width="110" height="110"
+          rx="8" fill="#14532d"/>
+
+    <!-- Roof section. -->
+    <path d="M35 65 L100 25 L165 65 Z"
+          fill="#d4a017"/>
+
+    <!-- Building windows. -->
+    <rect x="60" y="75" width="25" height="25"
+          fill="#ffffff"/>
+
+    <rect x="115" y="75" width="25" height="25"
+          fill="#ffffff"/>
+
+    <!-- Entrance door. -->
+    <rect x="85" y="115" width="30" height="50"
+          rx="4" fill="#d4a017"/>
+
+    <!-- Door handle. -->
+    <circle cx="108" cy="140" r="3" fill="#14532d"/>
+
+</svg>

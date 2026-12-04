@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Food illustration for KutusConnect. -->
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 200 200">
+
+    <!-- Main background circle. -->
+    <circle cx="100" cy="100" r="90" fill="#e8f5e9"/>
+
+    <!-- Plate. -->
+    <circle cx="100" cy="105" r="55" fill="#ffffff"
+            stroke="#14532d" stroke-width="6"/>
+
+    <!-- Food on the plate. -->
+    <ellipse cx="100" cy="105" rx="35" ry="30"
+             fill="#d4a017"/>
+
+    <!-- Vegetables. -->
+    <circle cx="85" cy="95" r="9" fill="#14532d"/>
+    <circle cx="115" cy="115" r="9" fill="#14532d"/>
+    <circle cx="110" cy="88" r="7" fill="#e76f51"/>
+
+    <!-- Fork handle. -->
+    <rect x="35" y="55" width="6" height="85"
+          rx="3" fill="#14532d"/>
+
+    <!-- Fork prongs. -->
+    <path d="M30 35 V60 M38 35 V60 M46 35 V60"
+          stroke="#14532d" stroke-width="4"
+          stroke-linecap="round"/>
+
+</svg>
