@@ -163,7 +163,17 @@ require_once __DIR__ . '/includes/navbar.php';
 
     <h3 class="section-title">Add to Itinerary Cart</h3>
 
-    <form action="cart_checkout.php" method="POST" class="card p-4">
+    <form action="<?= BASE_URL ?>/cart_checkout.php" method="POST" class="card p-4">
+
+        <!-- Security token for validating the cart request. -->
+         <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>"
+         >
+
+        <!-- Tell the cart system to add this service. -->
+        <input type="hidden" name="action" value="add">
 
         <!-- Send the selected service ID to the cart system. -->
         <input
@@ -173,12 +183,12 @@ require_once __DIR__ . '/includes/navbar.php';
         >
 
         <p>
-            Add this service to your itinerary when the cart
-            system is ready.
+             Add this service to your itinerary when the cart
+             system is ready.
         </p>
 
         <button type="submit" class="btn btn-warning">
-            Add to Itinerary Cart
+             Add to Itinerary Cart
         </button>
 
     </form>

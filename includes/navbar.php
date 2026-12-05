@@ -1,17 +1,19 @@
 
 <?php
+// Count items in the shopping cart.
+$cartCount = isset($_SESSION['cart']) ? count($_SESSION['cart']) : 0;
 // Get the current user's role from the active session.
 $userRole = $_SESSION['role'] ?? null;
 
 // Set the dashboard destination according to the user's role.
 $dashboardLinks = [
-    'visitor' => 'dashboards/visitor_dashboard.php',
-    'provider' => 'dashboards/provider_dashboard.php',
-    'admin' => 'dashboards/admin_dashboard.php'
+    'visitor' => BASE_URL . '/dashboards/visitor_dashboard.php',
+    'provider' => BASE_URL . '/dashboards/provider_dashboard.php',
+    'admin' => BASE_URL . '/dashboards/admin_dashboard.php'
 ];
 
 // Select the correct dashboard for the logged-in user.
-$dashboardLink = $dashboardLinks[$userRole] ?? 'login.php';
+$dashboardLink = $dashboardLinks[$userRole] ?? BASE_URL . '/login.php';
 ?>
 
 <!-- Main navigation bar for KutusConnect. -->
@@ -19,7 +21,7 @@ $dashboardLink = $dashboardLinks[$userRole] ?? 'login.php';
     <div class="container">
 
         <!-- Website brand name and home link. -->
-        <a class="navbar-brand fw-bold" href="index.php">
+        <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>/index.php">
             KutusConnect
         </a>
 
@@ -39,17 +41,17 @@ $dashboardLink = $dashboardLinks[$userRole] ?? 'login.php';
 
                 <!-- Link to the homepage. -->
                 <li class="nav-item">
-                    <a class="nav-link" href="index.php">Home</a>
+                    <a class="nav-link" href="<?= BASE_URL ?>/index.php">Home</a>
                 </li>
 
                 <!-- Link to available services. -->
                 <li class="nav-item">
-                    <a class="nav-link" href="index.php">Services</a>
+                   <a class="nav-link" href="<?= BASE_URL ?>/index.php">Services</a>
                 </li>
 
                 <!-- Shopping cart with live item count. -->
                 <li class="nav-item">
-                    <a class="nav-link" href="cart_checkout.php">
+                   <a class="nav-link" href="<?= BASE_URL ?>/cart_checkout.php">
                         Cart
                         <span class="badge bg-warning text-dark">
                             <?= $cartCount ?>
@@ -68,21 +70,25 @@ $dashboardLink = $dashboardLinks[$userRole] ?? 'login.php';
 
                     <!-- Logout link. -->
                     <li class="nav-item">
-                        <a class="nav-link" href="logout.php">Logout</a>
+                      <a class="nav-link" href="<?= BASE_URL ?>/logout.php">Logout</a>
                     </li>
 
                 <?php else: ?>
 
                     <!-- Login and registration links for guests. -->
                     <li class="nav-item">
-                        <a class="nav-link" href="login.php">Login</a>
+                      <a class="nav-link" href="<?= BASE_URL ?>/login.php">Login</a>  
                     </li>
 
                     <li class="nav-item">
-                        <a class="btn btn-warning ms-lg-2" href="register.php">
-                            Register
+                        <a class="btn btn-warning ms-lg-2" href="<?= BASE_URL ?>/register.php">
+                           Register
                         </a>
                     </li>
+                      
+                            
+                        
+                    
 
                 <?php endif; ?>
 
