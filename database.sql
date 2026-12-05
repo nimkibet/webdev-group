@@ -99,6 +99,8 @@ CREATE TABLE bookings (
     booking_status ENUM('pending', 'confirmed', 'cancelled', 'completed') NOT NULL DEFAULT 'pending',
     -- Total amount in KES across all booking_items
     total_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    -- Creation timestamp
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     -- Protect booking history if user deletion is attempted
     CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
