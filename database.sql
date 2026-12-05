@@ -95,13 +95,20 @@ CREATE TABLE booking_items (
         ON DELETE RESTRICT
 );
 
+
 -- 6. Payments table
 CREATE TABLE payments (
     payment_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     booking_id INT UNSIGNED NOT NULL,
     payment_method ENUM('mpesa', 'cash', 'other')
         NOT NULL DEFAULT 'mpesa',
+    phone_number VARCHAR(20) NULL,
     transaction_code VARCHAR(100) UNIQUE,
+    merchant_request_id VARCHAR(100) NULL,
+    checkout_request_id VARCHAR(100) NULL,
+    result_code VARCHAR(20) NULL,
+    result_description TEXT NULL,
+    mpesa_receipt_number VARCHAR(100) NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_status ENUM('pending', 'completed', 'failed', 'refunded')
         NOT NULL DEFAULT 'pending',
@@ -161,14 +168,14 @@ CREATE TABLE reviews (
 -- Demo seed users
 INSERT INTO users (full_name, email, password_hash, role, account_status)
 VALUES
-('Demo Visitor', 'visitor@kutusconnect.test',
+('Demo Visitor', 'visitor@kutusconnect.site',
 '$2y$12$rrh8h1ZYJpVbo0QQQb0wvePML9GFmroycllFXTial8lKVhm2knZmi',
 'visitor', 'active'),
 
-('Demo Provider', 'provider@kutusconnect.test',
+('Demo Provider', 'provider@kutusconnect.site',
 '$2y$12$fOjJ3NGDnbjdP6ZOxOpAOucXG4nNkxdcr./y99bPirnG.sxGZ3rMW',
 'provider', 'active'),
 
-('Demo Admin', 'admin@kutusconnect.test',
+('Demo Admin', 'admin@kutusconnect.site',
 '$2y$12$zTP8J/1a9lOV7R8kebKFXeZtDw2gfbnwWnMFZoWAWZqrrDeqHiwM2',
 'admin', 'active');
