@@ -613,7 +613,7 @@ require_once __DIR__ . '/../includes/navbar.php';
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold">Email</label>
-                        <input type="email" name="email" class="form-control form-control-sm" placeholder="user@kutusconnect.test" required>
+                        <input type="email" name="email" class="form-control form-control-sm" placeholder="name@example.com" required>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold">Password (8+ chars)</label>

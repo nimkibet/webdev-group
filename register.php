@@ -262,7 +262,7 @@ require_once __DIR__ . '/includes/navbar.php';
                             id="full_name"
                             class="form-control"
                             maxlength="100"
-                            placeholder="e.g., Faith Mutitu"
+                            placeholder="Enter your full name"
                             value="<?= e($formData['full_name']) ?>"
                             required
                         >

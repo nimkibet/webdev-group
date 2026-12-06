@@ -223,9 +223,9 @@ CREATE TABLE reviews (
 -- ============================================================================
 
 INSERT INTO users (user_id, full_name, email, password_hash, role, account_status) VALUES
-(1, 'Demo Visitor',   'visitor@kutusconnect.test',  '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'visitor',  'active'),
-(2, 'Demo Provider',  'provider@kutusconnect.test', '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'provider', 'active'),
-(3, 'Demo Admin',     'admin@kutusconnect.test',    '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'admin',    'active'),
+(1, 'David Kamau',    'visitor@kutusconnect.test',  '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'visitor',  'active'),
+(2, 'Kutus View Host','provider@kutusconnect.test', '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'provider', 'active'),
+(3, 'System Admin',   'admin@kutusconnect.test',    '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'admin',    'active'),
 (4, 'Peter Mwangi',   'eatery@kutusconnect.test',   '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'provider', 'active'),
 (5, 'Nimrod Kibet',   'transport@kutusconnect.test','$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'provider', 'active'),
 (6, 'Patience Njoki', 'tours@kutusconnect.test',    '$2y$12$OZjQN7o45JL/pTmd5zy/BeN9ZVfxky/JvMuH0s0Ely0KyuMn1ws3W', 'provider', 'active'),

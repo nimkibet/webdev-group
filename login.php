@@ -237,7 +237,7 @@ require_once __DIR__ . '/includes/navbar.php';
                             <?= $stickyEmail !== '' ? 'checked' : '' ?>
                         >
                         <label class="form-check-label small" for="rememberEmail">
-                            Remember my email on this device (Cookie)
+                            Remember my email on this device
                         </label>
                     </div>
 
@@ -246,45 +246,6 @@ require_once __DIR__ . '/includes/navbar.php';
                         Sign In
                     </button>
                 </form>
-
-                <!-- One-click Demo Quick-Fill buttons populated via assets/js/app.js. -->
-                <hr class="my-4">
-                <div class="text-center">
-                    <p class="small text-muted fw-semibold mb-2">
-                        Demo Quick-Fill (Seeded Accounts &bull; Password: <code>Password123</code>)
-                    </p>
-                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                        <!-- Quick-fill button for Demo Visitor from database.sql. -->
-                        <button
-                            type="button"
-                            class="btn btn-outline-success btn-sm"
-                            data-demo-email="visitor@kutusconnect.test"
-                            data-demo-password="Password123"
-                        >
-                            Demo Visitor
-                        </button>
-
-                        <!-- Quick-fill button for Demo Provider from database.sql. -->
-                        <button
-                            type="button"
-                            class="btn btn-outline-success btn-sm"
-                            data-demo-email="provider@kutusconnect.test"
-                            data-demo-password="Password123"
-                        >
-                            Demo Provider
-                        </button>
-
-                        <!-- Quick-fill button for Demo Admin from database.sql. -->
-                        <button
-                            type="button"
-                            class="btn btn-outline-dark btn-sm"
-                            data-demo-email="admin@kutusconnect.test"
-                            data-demo-password="Password123"
-                        >
-                            Demo Admin
-                        </button>
-                    </div>
-                </div>
 
                 <!-- Link to registration page for new users. -->
                 <p class="text-center mt-4 mb-0">

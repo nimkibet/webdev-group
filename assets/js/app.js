@@ -174,34 +174,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // 2. LOGIN FORM: CLIENT-SIDE VALIDATION & DEMO QUICK-FILL BUTTONS
+    // 2. LOGIN FORM: CLIENT-SIDE VALIDATION
     // =========================================================================
     const loginForm = document.getElementById('loginForm');
 
     if (loginForm) {
         const loginEmail = document.getElementById('email');
         const loginPassword = document.getElementById('password');
-        const demoButtons = document.querySelectorAll('[data-demo-email]');
-
-        // Bind click handlers to each Demo Quick-Fill button to populate seeded credentials.
-        demoButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                // Read email and password stored on the button's data-* attributes.
-                const demoEmail = button.getAttribute('data-demo-email') || '';
-                const demoPassword = button.getAttribute('data-demo-password') || '';
-
-                // Fill the email and password fields and highlight them as valid.
-                if (loginEmail) {
-                    loginEmail.value = demoEmail;
-                    setFieldValidity(loginEmail, REGEX.email.test(demoEmail));
-                }
-
-                if (loginPassword) {
-                    loginPassword.value = demoPassword;
-                    setFieldValidity(loginPassword, REGEX.passwordMin8.test(demoPassword));
-                }
-            });
-        });
 
         // Validate email regex and minimum 8-character password before posting login.php.
         loginForm.addEventListener('submit', (event) => {

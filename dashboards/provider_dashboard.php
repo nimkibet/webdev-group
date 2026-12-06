@@ -218,6 +218,7 @@ $vsClass = ['verified' => 'success', 'pending' => 'warning text-dark', 'rejected
 $flash = $_SESSION['dash_flash'] ?? null;
 unset($_SESSION['dash_flash']);
 
+$pageTitle = 'Provider Dashboard';
 require_once __DIR__ . '/../includes/header.php';
 require_once __DIR__ . '/../includes/navbar.php';
 ?>
