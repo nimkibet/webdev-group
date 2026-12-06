@@ -100,7 +100,8 @@ function initiate_daraja_stk_push(string $phone, float $amount, string $referenc
     // Step 2: Build and sign the STK Push request payload.
     $timestamp = date('YmdHis');
     $password = base64_encode(DARAJA_SHORTCODE . DARAJA_PASSKEY . $timestamp);
-    $stkAmount = max(1, (int) ceil($amount));
+    // Cap Daraja Sandbox STK Push to KES 1 (matching Seekon) so real handset popups succeed safely.
+    $stkAmount = (!defined('DARAJA_ENV') || DARAJA_ENV === 'sandbox') ? 1 : max(1, (int) ceil($amount));
 
     $payload = [
         'BusinessShortCode' => DARAJA_SHORTCODE,
