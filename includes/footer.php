@@ -21,9 +21,9 @@
                 <h5>Quick Links</h5>
 
                 <ul class="list-unstyled">
-                    <li><a href="index.php">Home</a></li>
-                    <li><a href="index.php">Services</a></li>
-                    <li><a href="login.php">Login</a></li>
+                     <li><a href="<?= BASE_URL ?>/index.php">Home</a></li>
+                    <li><a href="<?= BASE_URL ?>/index.php">Services</a></li>
+                    <li><a href="<?= BASE_URL ?>/login.php">Login</a></li>
                 </ul>
             </div>
 
@@ -45,6 +45,8 @@
 
 <!-- Load Bootstrap JavaScript for interactive components. -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
 
 </body>
 </html>

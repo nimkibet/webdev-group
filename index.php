@@ -259,19 +259,23 @@ require_once __DIR__ . '/includes/navbar.php';
                             </a>
 
                           <!-- Quick Add form for the itinerary cart. -->
-<form action="cart_checkout.php" method="POST" class="mt-2">
+                            <form action="<?= BASE_URL ?>/cart_checkout.php" method="POST" class="mt-2">
 
-    <input
-        type="hidden"
-        name="listing_id"
-        value="<?= (int) $listing['listing_id']; ?>"
-    >
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
 
-    <button type="submit" class="btn btn-warning w-100">
-        Quick Add to Cart
-    </button>
+                                <input type="hidden" name="action" value="add">
 
-</form>  
+                                <input
+                                    type="hidden"
+                                     name="listing_id"
+                                     value="<?= (int) $listing['listing_id']; ?>"
+                                >
+
+                                <button type="submit" class="btn btn-warning w-100">
+                                    Quick Add to Cart
+                                </button>
+
+                            </form> 
 
                         </div>
 
