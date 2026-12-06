@@ -64,12 +64,17 @@ function initiate_daraja_stk_push(string $phone, float $amount, string $referenc
 
     $baseUrl = daraja_base_url();
 
-    // Step 1: Request an OAuth2 access token from Daraja.
+    // Step 1: Request an OAuth2 access token from Daraja with explicit headers to satisfy Safaricom WAF.
+    $basicAuth = base64_encode(DARAJA_CONSUMER_KEY . ':' . DARAJA_CONSUMER_SECRET);
     $authCh = curl_init($baseUrl . '/oauth/v1/generate?grant_type=client_credentials');
     curl_setopt_array($authCh, [
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HTTPAUTH       => CURLAUTH_BASIC,
-        CURLOPT_USERPWD        => DARAJA_CONSUMER_KEY . ':' . DARAJA_CONSUMER_SECRET,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Basic ' . $basicAuth,
+            'Accept: application/json',
+            'User-Agent: KutusConnect/1.0 (+https://kutusconnect.duckdns.org)',
+            'Cache-Control: no-cache',
+        ],
         CURLOPT_TIMEOUT        => 15,
     ]);
     $authResponse = curl_exec($authCh);
@@ -78,11 +83,20 @@ function initiate_daraja_stk_push(string $phone, float $amount, string $referenc
     curl_close($authCh);
 
     if ($authResponse === false || $authCode >= 400) {
+        $authJson = is_string($authResponse) ? json_decode($authResponse, true) : null;
+        $detail = '';
+        if (is_array($authJson)) {
+            $detail = trim((string) ($authJson['errorMessage'] ?? $authJson['error_description'] ?? $authJson['error'] ?? ''));
+        } elseif (is_string($authResponse) && (stripos($authResponse, 'Incapsula') !== false || stripos($authResponse, 'Imperva') !== false || stripos($authResponse, '<html') !== false)) {
+            $detail = 'Safaricom WAF blocked this cloud server IP or Daraja app keys are unauthorized.';
+        }
+        $msg = 'Daraja OAuth failed: ' . ($authErr ?: 'HTTP ' . $authCode) . ($detail !== '' ? ' — ' . $detail : '');
+        error_log($msg);
         return [
             'ok'                  => false,
             'checkout_request_id' => null,
             'customer_message'    => null,
-            'error'               => 'Daraja OAuth failed: ' . ($authErr ?: 'HTTP ' . $authCode),
+            'error'               => $msg,
         ];
     }
 
@@ -124,6 +138,8 @@ function initiate_daraja_stk_push(string $phone, float $amount, string $referenc
         CURLOPT_HTTPHEADER     => [
             'Authorization: Bearer ' . $accessToken,
             'Content-Type: application/json',
+            'Accept: application/json',
+            'User-Agent: KutusConnect/1.0 (+https://kutusconnect.duckdns.org)',
         ],
         CURLOPT_POSTFIELDS     => json_encode($payload),
         CURLOPT_TIMEOUT        => 20,

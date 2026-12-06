@@ -426,6 +426,18 @@ require_once __DIR__ . '/../includes/navbar.php';
                             Send M-Pesa STK Push
                         </button>
                     </form>
+
+                    <?php if ($activePayment): ?>
+                        <form action="<?= e(BASE_URL) ?>/mpesa/mpesa_stk.php" method="POST" class="d-grid mt-2">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="intent" value="fallback_callback">
+                            <input type="hidden" name="booking_id" value="<?= (int) $activeBooking['booking_id'] ?>">
+                            <input type="hidden" name="payment_id" value="<?= (int) $activePayment['payment_id'] ?>">
+                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                Complete via M-Pesa Sandbox Fallback
+                            </button>
+                        </form>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
