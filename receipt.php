@@ -73,6 +73,25 @@ $dashboardPaths = [
 ];
 $dashboardUrl = $dashboardPaths[$_SESSION['role'] ?? ''] ?? (BASE_URL . '/index.php');
 
+$bookingBadgeMap = [
+    'confirmed' => 'success',
+    'completed' => 'success',
+    'cancelled' => 'danger',
+    'pending'   => 'warning text-dark',
+];
+$bookingBadgeClass = $bookingBadgeMap[$booking['booking_status']] ?? 'secondary';
+
+$paymentBadgeMap = [
+    'completed' => 'success',
+    'failed'    => 'danger',
+    'refunded'  => 'secondary',
+    'pending'   => 'warning text-dark',
+];
+$paymentStatus = $payment['payment_status'] ?? 'pending';
+$paymentBadgeClass = $paymentBadgeMap[$paymentStatus] ?? 'secondary';
+$mpesaCode = $payment ? ($payment['transaction_code'] ?: ($payment['mpesa_receipt_number'] ?? '')) : '';
+$mpesaCodeLabel = $mpesaCode !== '' ? $mpesaCode : ($paymentStatus === 'failed' ? 'N/A' : 'Pending');
+
 $pageTitle = 'Booking Receipt - ' . $booking['booking_reference'];
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/navbar.php';
@@ -81,16 +100,20 @@ require_once __DIR__ . '/includes/navbar.php';
 <main class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-9">
-            <div class="card service-card shadow-sm p-4 p-md-5">
+            <div class="card service-card shadow-sm p-4 p-md-5" style="transform: none;">
                 <div class="d-flex flex-wrap justify-content-between align-items-start border-bottom pb-3 mb-4 gap-3">
                     <div>
                         <h1 class="section-title mb-1">KutusConnect Receipt</h1>
-                        <p class="text-muted mb-0">Official Booking &amp; Payment Confirmation</p>
+                        <p class="text-muted mb-0">
+                            <?= $paymentStatus === 'completed' ? 'Official Booking &amp; Payment Confirmation' : 'Booking &amp; Payment Summary' ?>
+                        </p>
                     </div>
                     <div class="text-md-end">
                         <div class="fw-bold fs-5"><?= e($booking['booking_reference']) ?></div>
-                        <div class="small text-muted">Date: <?= e($booking['booking_date']) ?></div>
-                        <span class="badge bg-<?= $booking['booking_status'] === 'confirmed' || $booking['booking_status'] === 'completed' ? 'success' : 'warning text-dark' ?> mt-1">
+                        <div class="small text-muted">
+                            Date: <?= e(date('d M Y, h:i A', strtotime((string) $booking['booking_date']))) ?>
+                        </div>
+                        <span class="badge bg-<?= e($bookingBadgeClass) ?> mt-1">
                             Booking: <?= e(ucfirst($booking['booking_status'])) ?>
                         </span>
                     </div>
@@ -109,13 +132,13 @@ require_once __DIR__ . '/includes/navbar.php';
                             <p class="mb-1">
                                 Method: <strong><?= e(strtoupper($payment['payment_method'])) ?></strong>
                                 &bull; Status:
-                                <span class="badge bg-<?= $payment['payment_status'] === 'completed' ? 'success' : ($payment['payment_status'] === 'failed' ? 'danger' : 'warning text-dark') ?>">
-                                    <?= e(ucfirst($payment['payment_status'])) ?>
+                                <span class="badge bg-<?= e($paymentBadgeClass) ?>">
+                                    <?= e(ucfirst($paymentStatus)) ?>
                                 </span>
                             </p>
                             <p class="mb-1 small">
                                 M-Pesa Code:
-                                <strong><?= e($payment['transaction_code'] ?: 'Pending') ?></strong>
+                                <strong><?= e($mpesaCodeLabel) ?></strong>
                             </p>
                             <?php if (!empty($payment['phone_number'])): ?>
                                 <p class="mb-0 small text-muted">Phone: <?= e($payment['phone_number']) ?></p>
@@ -133,10 +156,10 @@ require_once __DIR__ . '/includes/navbar.php';
                             <tr>
                                 <th>Service</th>
                                 <th>Provider</th>
-                                <th>Service Date</th>
+                                <th class="text-nowrap">Service Date</th>
                                 <th class="text-center">Qty</th>
-                                <th class="text-end">Unit Price</th>
-                                <th class="text-end">Subtotal</th>
+                                <th class="text-end text-nowrap">Unit Price</th>
+                                <th class="text-end text-nowrap">Subtotal</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -147,17 +170,17 @@ require_once __DIR__ . '/includes/navbar.php';
                                         <div class="small text-muted"><?= e(ucfirst($item['category'])) ?></div>
                                     </td>
                                     <td><?= e($item['business_name']) ?></td>
-                                    <td><?= e($item['service_date'] ?: 'Flexible') ?></td>
+                                    <td class="text-nowrap"><?= e($item['service_date'] ?: 'Flexible') ?></td>
                                     <td class="text-center"><?= (int) $item['quantity'] ?></td>
-                                    <td class="text-end"><?= e(format_kes($item['unit_price'])) ?></td>
-                                    <td class="text-end fw-semibold"><?= e(format_kes($item['subtotal'])) ?></td>
+                                    <td class="text-end text-nowrap"><?= e(format_kes($item['unit_price'])) ?></td>
+                                    <td class="text-end fw-semibold text-nowrap"><?= e(format_kes($item['subtotal'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                         <tfoot>
                             <tr>
                                 <th colspan="5" class="text-end fs-5">Total Amount</th>
-                                <th class="text-end fs-5 text-success"><?= e(format_kes($booking['total_amount'])) ?></th>
+                                <th class="text-end fs-5 text-success text-nowrap"><?= e(format_kes($booking['total_amount'])) ?></th>
                             </tr>
                         </tfoot>
                     </table>
