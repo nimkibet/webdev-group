@@ -153,6 +153,7 @@ function initiate_daraja_stk_push(string $phone, float $amount, string $referenc
 
     return [
         'ok'                  => true,
+        'merchant_request_id' => $stkData['MerchantRequestID'] ?? null,
         'checkout_request_id' => $stkData['CheckoutRequestID'] ?? null,
         'customer_message'    => $stkData['CustomerMessage'] ?? 'STK Push sent. Enter your M-Pesa PIN on your phone.',
         'error'               => null,

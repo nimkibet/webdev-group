@@ -325,7 +325,7 @@ require_once __DIR__ . '/includes/navbar.php';
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="intent" value="checkout_cart">
 
-                            <div class="mb-3">
+                            <div class="mb-4">
                                 <label for="phone_number" class="form-label fw-semibold">M-Pesa Phone Number</label>
                                 <input
                                     type="tel"
@@ -336,19 +336,11 @@ require_once __DIR__ . '/includes/navbar.php';
                                     pattern="^(?:254|0)[17]\d{8}$"
                                     required
                                 >
-                                <div class="form-text">Safaricom number that will receive the M-Pesa STK prompt.</div>
-                            </div>
-
-                            <div class="mb-4">
-                                <label for="payment_mode" class="form-label fw-semibold">M-Pesa Gateway Mode</label>
-                                <select id="payment_mode" name="payment_mode" class="form-select">
-                                    <option value="sandbox" selected>Sandbox Simulation (Local Demo)</option>
-                                    <option value="daraja">Live Safaricom Daraja STK Push</option>
-                                </select>
+                                <div class="form-text">An official Safaricom M-Pesa STK Push PIN prompt will be sent to this phone.</div>
                             </div>
 
                             <button type="submit" class="btn btn-warning w-100 py-2">
-                                Pay <?= e(format_kes($cartTotal)) ?> via M-Pesa
+                                Pay <?= e(format_kes($cartTotal)) ?> via M-Pesa STK Push
                             </button>
                         </form>
                     <?php endif; ?>

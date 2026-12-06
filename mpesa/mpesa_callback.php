@@ -78,15 +78,34 @@ try {
             $receiptNumber = 'MPESA-' . strtoupper(bin2hex(random_bytes(4)));
         }
 
+        // Save Daraja result metadata alongside completing the booking payment.
+        $metaStmt = $pdo->prepare(
+            'UPDATE payments
+             SET result_code = :rc, result_description = :rd, mpesa_receipt_number = :mrn
+             WHERE payment_id = :pid'
+        );
+        $metaStmt->execute([
+            'rc'  => (string) $resultCode,
+            'rd'  => $resultDesc,
+            'mrn' => $receiptNumber,
+            'pid' => (int) $payment['payment_id'],
+        ]);
+
         complete_booking_payment($pdo, (int) $payment['booking_id'], (int) $payment['payment_id'], $receiptNumber);
     } else {
         // Mark pending payment as failed when the customer cancels or STK times out.
         $failStmt = $pdo->prepare(
             "UPDATE payments
-             SET payment_status = 'failed'
+             SET payment_status = 'failed',
+                 result_code = :rc,
+                 result_description = :rd
              WHERE payment_id = :payment_id AND payment_status = 'pending'"
         );
-        $failStmt->execute(['payment_id' => (int) $payment['payment_id']]);
+        $failStmt->execute([
+            'rc'         => (string) $resultCode,
+            'rd'         => $resultDesc,
+            'payment_id' => (int) $payment['payment_id'],
+        ]);
         error_log('Daraja STK failed for ' . $checkoutRequestId . ': ' . $resultDesc);
     }
 
