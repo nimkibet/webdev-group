@@ -38,7 +38,8 @@ if (empty($_SESSION['csrf_token'])) {
 // Initialize error and status message variables for rendering alerts.
 $errorMessage   = '';
 $successMessage = '';
-$stickyEmail    = '';
+// Pre-fill sticky email from browser cookie if the user previously checked "Remember my email" (Lesson 8).
+$stickyEmail    = trim((string) ($_COOKIE['kutus_remember_email'] ?? ''));
 
 // Consume any one-time flash success message set by register.php.
 if (!empty($_SESSION['flash_success'])) {
@@ -116,6 +117,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($providerRow) {
                         $_SESSION['provider_id'] = (int) $providerRow['provider_id'];
                     }
+                }
+
+                // Save or clear the "Remember my email" browser cookie (Lesson 8: Cookies & Sessions).
+                if (!empty($_POST['remember_email'])) {
+                    setcookie('kutus_remember_email', $user['email'], [
+                        'expires'  => time() + (30 * 24 * 60 * 60),
+                        'path'     => '/',
+                        'httponly' => true,
+                        'samesite' => 'Lax',
+                    ]);
+                } elseif (isset($_COOKIE['kutus_remember_email'])) {
+                    setcookie('kutus_remember_email', '', [
+                        'expires'  => time() - 3600,
+                        'path'     => '/',
+                        'httponly' => true,
+                        'samesite' => 'Lax',
+                    ]);
                 }
 
                 // Redirect the authenticated user to their corresponding role dashboard.
@@ -200,6 +218,21 @@ require_once __DIR__ . '/includes/navbar.php';
                         <div class="invalid-feedback">Password must be at least 8 characters long.</div>
                     </div>
 
+                    <!-- Remember my email cookie option (demonstrates PHP setcookie alongside $_SESSION). -->
+                    <div class="form-check mb-3">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="remember_email"
+                            value="1"
+                            id="rememberEmail"
+                            <?= $stickyEmail !== '' ? 'checked' : '' ?>
+                        >
+                        <label class="form-check-label small" for="rememberEmail">
+                            Remember my email on this device (Cookie)
+                        </label>
+                    </div>
+
                     <!-- Submit button matching the Mt. Kenya gold theme. -->
                     <button type="submit" class="btn btn-warning w-100 py-2">
                         Sign In
@@ -255,10 +288,7 @@ require_once __DIR__ . '/includes/navbar.php';
     </div>
 </main>
 
-<!-- Load client-side validation and demo quick-fill handlers. -->
-<script src="assets/js/app.js"></script>
-
 <?php
-// Load the shared footer and Bootstrap JS bundle.
+// Load the shared footer and Bootstrap + app.js scripts.
 require_once __DIR__ . '/includes/footer.php';
 ?>

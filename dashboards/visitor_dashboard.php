@@ -176,8 +176,9 @@ function status_badge(string $s): string
 $flash = $_SESSION['dash_flash'] ?? null;
 unset($_SESSION['dash_flash']);
 
-// Shared layout (header loads Bootstrap + navbar).
+// Shared layout (header loads Bootstrap, navbar renders navigation).
 require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/navbar.php';
 ?>
 <div class="container my-4">
     <h1 class="h3 mb-3">My Dashboard</h1>

@@ -182,10 +182,32 @@ require_once __DIR__ . '/includes/navbar.php';
             value="<?= (int) $listing['listing_id']; ?>"
         >
 
-        <p>
-             Add this service to your itinerary when the cart
-             system is ready.
-        </p>
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label for="quantity" class="form-label fw-semibold">Quantity</label>
+                <input
+                    type="number"
+                    name="quantity"
+                    id="quantity"
+                    class="form-control"
+                    value="1"
+                    min="1"
+                    max="20"
+                    required
+                >
+            </div>
+            <div class="col-md-8">
+                <label for="service_date" class="form-label fw-semibold">Preferred Service Date</label>
+                <input
+                    type="date"
+                    name="service_date"
+                    id="service_date"
+                    class="form-control"
+                    min="<?= date('Y-m-d'); ?>"
+                    value="<?= date('Y-m-d', strtotime('+1 day')); ?>"
+                >
+            </div>
+        </div>
 
         <button type="submit" class="btn btn-warning">
              Add to Itinerary Cart

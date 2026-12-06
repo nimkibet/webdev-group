@@ -219,6 +219,7 @@ $flash = $_SESSION['dash_flash'] ?? null;
 unset($_SESSION['dash_flash']);
 
 require_once __DIR__ . '/../includes/header.php';
+require_once __DIR__ . '/../includes/navbar.php';
 ?>
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
@@ -273,7 +274,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
                 <div class="col-md-3 d-flex gap-2">
                     <button class="btn btn-success flex-grow-1"><?= $editing ? 'Update' : 'Add' ?></button>
-                    <?php if ($editing): ?><a class="btn btn-outline-secondary" href="provider_dashboard.php">Cancel</a><?php endif; ?>
+                    <?php if ($editing): ?><a class="btn btn-outline-secondary" href="<?= e(BASE_URL) ?>/dashboards/provider_dashboard.php">Cancel</a><?php endif; ?>
                 </div>
                 <div class="col-12">
                     <textarea name="description" rows="2" class="form-control" placeholder="Description"><?= e($editing['listing_desc'] ?? '') ?></textarea>

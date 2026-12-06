@@ -3,11 +3,24 @@
 // config/db_connect.php — Centralized PDO Connection, BASE_URL & Daraja Config
 // ============================================================================
 
-// 1. HELPER TO READ ENVIRONMENT VARIABLES WITH SAFE LOCAL DEFAULTS
+// 1. LOAD OPTIONAL LOCAL/HOSTING CONFIG OVERRIDES (config/env.php) + ENV HELPER
+$envOverrides = [];
+$envFilePath = __DIR__ . '/env.php';
+if (is_file($envFilePath)) {
+    $loadedEnv = require $envFilePath;
+    if (is_array($loadedEnv)) {
+        $envOverrides = $loadedEnv;
+    }
+}
+
 if (!function_exists('env_value')) {
-    // Retrieve an environment variable if set on the server, otherwise return $default.
+    // Retrieve value from config/env.php, then server environment, otherwise return $default.
     function env_value(string $key, string $default = ''): string
     {
+        global $envOverrides;
+        if (isset($envOverrides[$key]) && $envOverrides[$key] !== '') {
+            return (string) $envOverrides[$key];
+        }
         $value = getenv($key);
         return ($value !== false && $value !== '') ? $value : $default;
     }
@@ -61,7 +74,11 @@ if (!defined('DARAJA_SHORTCODE')) {
     define('DARAJA_SHORTCODE', env_value('DARAJA_SHORTCODE', '174379'));
 }
 if (!defined('DARAJA_PASSKEY')) {
-    define('DARAJA_PASSKEY', env_value('DARAJA_PASSKEY'));
+    // Fall back to Safaricom's public Sandbox Lipa Na M-Pesa test passkey when in sandbox mode.
+    $defaultSandboxPasskey = (DARAJA_ENV === 'sandbox')
+        ? 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919'
+        : '';
+    define('DARAJA_PASSKEY', env_value('DARAJA_PASSKEY', $defaultSandboxPasskey));
 }
 if (!defined('DARAJA_CALLBACK_URL')) {
     define('DARAJA_CALLBACK_URL', env_value('DARAJA_CALLBACK_URL', BASE_URL . '/mpesa/mpesa_callback.php'));

@@ -1,27 +1,30 @@
-
 <?php
-// Count items in the shopping cart.
-$cartCount = isset($_SESSION['cart']) ? count($_SESSION['cart']) : 0;
+// Count total item quantities in the shopping cart (not just distinct keys).
+$cartCount = 0;
+if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
+    foreach ($_SESSION['cart'] as $cartEntry) {
+        $cartCount += max(1, (int) ($cartEntry['quantity'] ?? 1));
+    }
+}
+
 // Get the current user's role from the active session.
 $userRole = $_SESSION['role'] ?? null;
 
 // Set the dashboard destination according to the user's role.
 $dashboardLinks = [
-    'visitor' => BASE_URL . '/dashboards/visitor_dashboard.php',
+    'visitor'  => BASE_URL . '/dashboards/visitor_dashboard.php',
     'provider' => BASE_URL . '/dashboards/provider_dashboard.php',
-    'admin' => BASE_URL . '/dashboards/admin_dashboard.php'
+    'admin'    => BASE_URL . '/dashboards/admin_dashboard.php',
 ];
 
 // Select the correct dashboard for the logged-in user.
 $dashboardLink = $dashboardLinks[$userRole] ?? BASE_URL . '/login.php';
 ?>
-
 <!-- Main navigation bar for KutusConnect. -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark no-print">
     <div class="container">
-
         <!-- Website brand name and home link. -->
-        <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>/index.php">
+        <a class="navbar-brand fw-bold" href="<?= e(BASE_URL) ?>/index.php">
             KutusConnect
         </a>
 
@@ -38,60 +41,34 @@ $dashboardLink = $dashboardLinks[$userRole] ?? BASE_URL . '/login.php';
         <!-- Navigation menu links. -->
         <div class="collapse navbar-collapse" id="mainNavbar">
             <ul class="navbar-nav ms-auto align-items-lg-center">
-
-                <!-- Link to the homepage. -->
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>/index.php">Home</a>
+                    <a class="nav-link" href="<?= e(BASE_URL) ?>/index.php">Home</a>
                 </li>
-
-                <!-- Link to available services. -->
                 <li class="nav-item">
-                   <a class="nav-link" href="<?= BASE_URL ?>/index.php">Services</a>
+                    <a class="nav-link" href="<?= e(BASE_URL) ?>/index.php#services">Services</a>
                 </li>
-
-                <!-- Shopping cart with live item count. -->
                 <li class="nav-item">
-                   <a class="nav-link" href="<?= BASE_URL ?>/cart_checkout.php">
+                    <a class="nav-link" href="<?= e(BASE_URL) ?>/cart_checkout.php">
                         Cart
-                        <span class="badge bg-warning text-dark">
-                            <?= $cartCount ?>
-                        </span>
+                        <span class="badge bg-warning text-dark"><?= (int) $cartCount ?></span>
                     </a>
                 </li>
 
                 <?php if ($userRole): ?>
-
-                    <!-- Dashboard link for logged-in users. -->
                     <li class="nav-item">
-                        <a class="nav-link" href="<?= htmlspecialchars($dashboardLink, ENT_QUOTES, 'UTF-8') ?>">
-                            Dashboard
-                        </a>
+                        <a class="nav-link" href="<?= e($dashboardLink) ?>">Dashboard</a>
                     </li>
-
-                    <!-- Logout link. -->
                     <li class="nav-item">
-                      <a class="nav-link" href="<?= BASE_URL ?>/logout.php">Logout</a>
+                        <a class="nav-link" href="<?= e(BASE_URL) ?>/logout.php">Logout</a>
                     </li>
-
                 <?php else: ?>
-
-                    <!-- Login and registration links for guests. -->
                     <li class="nav-item">
-                      <a class="nav-link" href="<?= BASE_URL ?>/login.php">Login</a>  
+                        <a class="nav-link" href="<?= e(BASE_URL) ?>/login.php">Login</a>
                     </li>
-
                     <li class="nav-item">
-                        <a class="btn btn-warning ms-lg-2" href="<?= BASE_URL ?>/register.php">
-                           Register
-                        </a>
+                        <a class="btn btn-warning ms-lg-2" href="<?= e(BASE_URL) ?>/register.php">Register</a>
                     </li>
-                      
-                            
-                        
-                    
-
                 <?php endif; ?>
-
             </ul>
         </div>
     </div>

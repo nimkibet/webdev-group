@@ -399,10 +399,7 @@ require_once __DIR__ . '/includes/navbar.php';
     </div>
 </main>
 
-<!-- Load client-side validation and provider toggle script. -->
-<script src="assets/js/app.js"></script>
-
 <?php
-// Load the shared footer and Bootstrap bundle script.
+// Load the shared footer and Bootstrap + app.js scripts.
 require_once __DIR__ . '/includes/footer.php';
 ?>
