@@ -91,6 +91,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['cart_flash_error'] = 'Unsupported cart action.';
     }
 
+    // Persist updated cart into 7-day backup cookie before redirecting.
+    sync_cart_cookie();
     header('Location: ' . BASE_URL . '/cart_checkout.php');
     exit();
 }

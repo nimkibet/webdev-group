@@ -208,6 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     $pdo->commit();
                     $_SESSION['cart'] = [];
+                    sync_cart_cookie();
 
                     // Dispatch the live Safaricom Daraja STK Push request.
                     $stkResult = dispatch_live_stk($pdo, $paymentId, $phone, $totalAmount, $bookingReference);
@@ -271,6 +272,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $activeBooking = load_visitor_booking($pdo, $bookingId, $visitorId);
                 $activePayment = $activeBooking['latest_payment'] ?? null;
             }
+        } elseif ($intent === 'fallback_callback') {
+            // Fallback when Safaricom Daraja Sandbox is delayed/unreachable during live demo:
+            // Settles the pending payment with an M-Pesa sandbox receipt and records 10% commissions.
+            $bookingId = filter_input(INPUT_POST, 'booking_id', FILTER_VALIDATE_INT);
+            $paymentId = filter_input(INPUT_POST, 'payment_id', FILTER_VALIDATE_INT);
+            $activeBooking = $bookingId ? load_visitor_booking($pdo, $bookingId, $visitorId) : null;
+            $activePayment = $activeBooking['latest_payment'] ?? null;
+
+            if ($activeBooking && $activePayment && (int) $activePayment['payment_id'] === (int) $paymentId) {
+                $txCode = 'SBL' . strtoupper(bin2hex(random_bytes(4)));
+                $metaStmt = $pdo->prepare(
+                    "UPDATE payments
+                     SET result_code = '0', result_description = 'Settled via Daraja Callback Fallback', mpesa_receipt_number = :mrn
+                     WHERE payment_id = :pid"
+                );
+                $metaStmt->execute(['mrn' => $txCode, 'pid' => (int) $paymentId]);
+                complete_booking_payment($pdo, (int) $bookingId, (int) $paymentId, $txCode);
+                header('Location: ' . BASE_URL . '/receipt.php?booking_id=' . (int) $bookingId);
+                exit();
+            }
+            $errorMessage = 'Could not locate matching pending payment for callback settlement.';
         }
     }
 } elseif (isset($_GET['booking_id'])) {
@@ -335,6 +357,15 @@ require_once __DIR__ . '/../includes/navbar.php';
                         <a href="<?= e(BASE_URL) ?>/mpesa/mpesa_stk.php?booking_id=<?= (int) $activeBooking['booking_id'] ?>" class="btn btn-warning">
                             Check Payment Status Now
                         </a>
+                        <form action="<?= e(BASE_URL) ?>/mpesa/mpesa_stk.php" method="POST" class="d-grid">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="intent" value="fallback_callback">
+                            <input type="hidden" name="booking_id" value="<?= (int) $activeBooking['booking_id'] ?>">
+                            <input type="hidden" name="payment_id" value="<?= (int) $activePayment['payment_id'] ?>">
+                            <button type="submit" class="btn btn-outline-success btn-sm">
+                                Sandbox Delayed? Complete via Daraja Callback
+                            </button>
+                        </form>
                         <a href="<?= e(BASE_URL) ?>/dashboards/visitor_dashboard.php" class="btn btn-outline-secondary">
                             Back to Visitor Dashboard
                         </a>

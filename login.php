@@ -136,8 +136,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
 
-                // Redirect the authenticated user to their corresponding role dashboard.
+                // Resume intended page if user was redirected here, otherwise go to role dashboard.
                 $redirectPath = $roleDashboards[$user['role']] ?? 'index.php';
+                if (!empty($_SESSION['redirect_after_login'])) {
+                    $savedTarget = (string) $_SESSION['redirect_after_login'];
+                    unset($_SESSION['redirect_after_login']);
+                    // Allow only internal relative paths (prevents open redirect attacks).
+                    if (str_starts_with($savedTarget, '/') && !str_starts_with($savedTarget, '//')) {
+                        $redirectPath = $savedTarget;
+                    }
+                }
                 header('Location: ' . $redirectPath);
                 exit();
             }

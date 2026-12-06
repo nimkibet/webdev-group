@@ -1,13 +1,14 @@
 <?php
 // ============================================================================
-// includes/auth_guard.php — Session Security, XSS, CSRF & RBAC Helpers
+// includes/auth_guard.php — Persistent Session, Cart Cookie, XSS, CSRF & RBAC
 // ============================================================================
 
-// Start the PHP session with secure cookie flags if no session is active yet.
+// Keep server-side session data alive for 7 days so users can close and resume seamlessly.
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.gc_maxlifetime', (string) (7 * 24 * 60 * 60));
     // Restrict session cookie from JavaScript access (httponly) and cross-site forgery (Lax).
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => 7 * 24 * 60 * 60,
         'path'     => '/',
         'httponly' => true,
         'samesite' => 'Lax',
@@ -15,7 +16,29 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Safely escape any dynamic value before printing inside HTML to prevent XSS attacks.
+// Restore itinerary cart from browser backup cookie if session cart is empty (survives restarts).
+if ((empty($_SESSION['cart']) || !is_array($_SESSION['cart'])) && !empty($_COOKIE['kutus_cart_backup'])) {
+    $decodedCart = json_decode((string) $_COOKIE['kutus_cart_backup'], true);
+    if (is_array($decodedCart)) {
+        $_SESSION['cart'] = $decodedCart;
+    }
+}
+
+// Helper to persist $_SESSION['cart'] into a 7-day browser cookie alongside the session.
+if (!function_exists('sync_cart_cookie')) {
+    function sync_cart_cookie(): void
+    {
+        $cartData = $_SESSION['cart'] ?? [];
+        setcookie('kutus_cart_backup', json_encode($cartData), [
+            'expires'  => time() + (7 * 24 * 60 * 60),
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+}
+
+// Safely escape any dynamic value before displaying it in HTML to prevent XSS attacks.
 if (!function_exists('e')) {
     function e($value): string
     {
@@ -43,7 +66,6 @@ if (!function_exists('csrf_token')) {
 }
 
 // Validate a submitted CSRF token against the session token in constant time.
-// Returns true on match and false on mismatch so callers can show flash errors cleanly.
 if (!function_exists('verify_csrf')) {
     function verify_csrf(?string $submittedToken = null): bool
     {
@@ -55,11 +77,15 @@ if (!function_exists('verify_csrf')) {
     }
 }
 
-// Redirect unauthenticated users to login.php using BASE_URL so subfolder pages never 404.
+// Redirect unauthenticated users to login.php and remember where they wanted to return.
 if (!function_exists('requireLogin')) {
     function requireLogin(): void
     {
         if (empty($_SESSION['user_id'])) {
+            // Save the requested URI so login.php can resume right where the user left off.
+            if (!empty($_SERVER['REQUEST_URI']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+                $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
+            }
             $baseUrl = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             header('Location: ' . $baseUrl . '/login.php');
             exit();
@@ -71,16 +97,13 @@ if (!function_exists('requireLogin')) {
 if (!function_exists('requireRole')) {
     function requireRole($allowedRoles): void
     {
-        // Ensure user is logged in first.
         requireLogin();
 
-        // Normalize a single string role into an array for uniform checking.
         if (!is_array($allowedRoles)) {
             $allowedRoles = [$allowedRoles];
         }
 
         $userRole = $_SESSION['role'] ?? '';
-        // Reject with HTTP 403 Forbidden if the user's role is not in the allowed list.
         if (!in_array($userRole, $allowedRoles, true)) {
             http_response_code(403);
             exit('Access denied. You do not have permission to view this page.');
