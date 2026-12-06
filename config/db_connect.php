@@ -3,6 +3,9 @@
 // config/db_connect.php — Centralized PDO Connection, BASE_URL & Daraja Config
 // ============================================================================
 
+// Ensure Kenyan East Africa Time (UTC+3) for Daraja STK timestamps and receipts.
+date_default_timezone_set('Africa/Nairobi');
+
 // 1. LOAD OPTIONAL LOCAL/HOSTING CONFIG OVERRIDES (config/env.php) + ENV HELPER
 $envOverrides = [];
 $envFilePath = __DIR__ . '/env.php';

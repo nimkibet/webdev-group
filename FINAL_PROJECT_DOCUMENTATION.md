@@ -6,7 +6,7 @@
 - **Unit:** SPI 2301: Web Application Development II (BSc. IT Year 3, Semester 1)
 - **Lecturer:** Mr. David Gichohi Maina
 - **GitHub Repository:** `https://github.com/nimkibet/webdev-group`
-- **Live Hosted URL (InfinityFree):** `https://<your-subdomain>.infinityfreeapp.com/` *(replace with your active InfinityFree URL after upload)*
+- **Live Hosted URL:** `https://kutusconnect.duckdns.org/`
 
 | Member Name | Registration Number | Role / Contribution |
 | :--- | :--- | :--- |
@@ -115,10 +115,17 @@ erDiagram
 
 ---
 
-## 8. Deployment Guide (Primary: InfinityFree.net)
-1. Log in to **InfinityFree** -> create a hosting account and MySQL database.
-2. Open **phpMyAdmin** for the created database and import **`database_infinityfree.sql`**.
-3. Copy `config/env.example.php` to **`config/env.php`** and enter your InfinityFree `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS`.
-4. Upload all files (except `.git/`) into **`htdocs/`** using FileZilla FTP or InfinityFree File Manager.
-5. Visit `https://<your-subdomain>.infinityfreeapp.com/` and verify all pages and Demo Quick-Fill logins work.
-6. **GitHub Source:** `https://github.com/nimkibet/webdev-group`
+## 8. Deployment Guide (Live Cloud VM + HTTPS & GitHub Links)
+- **GitHub Repository:** `https://github.com/nimkibet/webdev-group`
+- **Live Hosted Link:** `https://kutusconnect.duckdns.org/`
+
+### Step-by-Step Deployment Method Followed
+*(InfinityFree's `cpanel.infinityfree.com` was unreachable during deployment, so the application was deployed to an Ubuntu 22.04 cloud VM with Nginx, PHP 8.1-FPM, MySQL 8.0, and Let's Encrypt HTTPS.)*
+
+1. **Install Server Stack:** Updated apt packages and installed `php-fpm`, `php-mysql`, `php-curl`, `php-mbstring`, `mysql-server`, and `nginx`.
+2. **Clone Source Code:** Created `/var/www/kutusconnect` and cloned `https://github.com/nimkibet/webdev-group.git`.
+3. **Database Provisioning:** Created a least-privilege MySQL user (`kutus_app`) with privileges on `kutusconnect_db` and imported `database.sql`.
+4. **Environment Configuration:** Copied `config/env.example.php` to gitignored `config/env.php` with `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_BASE_URL` (`https://kutusconnect.duckdns.org`), and Safaricom Daraja Sandbox credentials + `DARAJA_CALLBACK_URL`.
+5. **Domain & Nginx Virtual Host:** Pointed `kutusconnect.duckdns.org` to the VM public IP (`4.224.81.245`) and configured `/etc/nginx/sites-available/kutusconnect` to pass `.php` requests to `unix:/run/php/php8.1-fpm.sock`.
+6. **SSL/TLS Certificate:** Ran `certbot --nginx -d kutusconnect.duckdns.org` to enable HTTPS and automatic certificate renewal.
+7. **Automated GitHub Webhook CI/CD:** Configured a GitHub `push` webhook with `X-Hub-Signature-256` HMAC verification that runs `git fetch origin main && git reset --hard origin/main` on every push to `main`.
